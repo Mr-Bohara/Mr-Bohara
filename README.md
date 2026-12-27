@@ -11,6 +11,7 @@
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/year-light.svg"><img src="assets/year.svg" width="100%" alt="My year in code"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg"><img src="assets/about.svg" width="100%" alt="About me"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/skills-light.svg"><img src="assets/skills.svg" width="100%" alt="Skills"></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/subjects-light.svg"><img src="assets/subjects.svg" width="100%" alt="44 academic subjects across seven academic levels"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-title-light.svg"><img src="assets/projects-title.svg" width="100%" alt="Featured projects"></picture>
 <a href="https://github.com/Mr-Bohara/Share-System"><picture><source media="(prefers-color-scheme: light)" srcset="assets/project-1-light.svg"><img src="assets/project-1.svg" width="100%" alt="BeatSync Plus"></picture></a>
 <a href="https://github.com/Mr-Bohara/WriteNatural"><picture><source media="(prefers-color-scheme: light)" srcset="assets/project-2-light.svg"><img src="assets/project-2.svg" width="100%" alt="WriteNatural"></picture></a>
