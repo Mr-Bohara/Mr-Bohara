@@ -8,18 +8,18 @@ mono = f'font-family="{MONO}"'
 mid = 'text-anchor="middle"'
 
 def hero():
-    body = pane(6, 6, 888, 268, 36) + pane(40, 56, 168, 168, 84)
+    body = pane(6, 6, 888, 268, 36) + pane(692, 56, 168, 168, 84)
     photo = base64.b64encode(Path("photo/avatar.jpg").read_bytes()).decode()
-    body += ('<clipPath id="face"><circle cx="124" cy="140" r="84"/></clipPath>'
-             f'<image x="40" y="56" width="168" height="168" clip-path="url(#face)" href="data:image/jpeg;base64,{photo}"/>')
-    body += f'<circle class="ring" cx="124" cy="140" r="96" fill="none" stroke="{ACCENT}" stroke-width="2" stroke-dasharray="60 543" stroke-linecap="round"/>'
-    body += pane(246, 44, 190, 32, 16) + f'<circle class="dot" cx="266" cy="60" r="5" fill="#3fb950"/>'
-    body += text(280, 65, "Available for work", 14, SOFT, 600)
-    body += text(246, 136, "Dhanush Bohara", 58, weight=800, extra='letter-spacing="-1.5"')
+    body += ('<clipPath id="face"><circle cx="776" cy="140" r="84"/></clipPath>'
+             f'<image x="692" y="56" width="168" height="168" clip-path="url(#face)" href="data:image/jpeg;base64,{photo}"/>')
+    body += f'<circle class="ring" cx="776" cy="140" r="96" fill="none" stroke="{ACCENT}" stroke-width="2" stroke-dasharray="60 543" stroke-linecap="round"/>'
+    body += pane(42, 44, 190, 32, 16) + f'<circle class="dot" cx="62" cy="60" r="5" fill="#3fb950"/>'
+    body += text(76, 65, "Available for work", 14, SOFT, 600)
+    body += text(42, 136, "Dhanush Bohara", 58, weight=800, extra='letter-spacing="-1.5"')
     for i, role in enumerate(["IT student from Nepal", "Aspiring software engineer", "Web, AI and software"]):
-        body += text(248, 182, role, 24, ACCENT, 600, f'class="role" style="animation-delay:{i * 3}s"')
-    body += text(248, 234, "No stress. No drama. Just vibes and goals.", 17, MUTE)
-    css = (".ring{transform-origin:124px 140px;animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
+        body += text(44, 182, role, 24, ACCENT, 600, f'class="role" style="animation-delay:{i * 3}s"')
+    body += text(44, 234, "No stress. No drama. Just vibes and goals.", 17, MUTE)
+    css = (".ring{transform-origin:776px 140px;animation:spin 8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
            ".dot{animation:pulse 2s ease-in-out infinite}@keyframes pulse{50%{opacity:.3}}"
            ".role{opacity:0;animation:role 9s infinite both}@keyframes role{0%{opacity:0}4%,30%{opacity:1}34%,100%{opacity:0}}")
     css += "@media (prefers-reduced-motion:reduce){.role:first-of-type{opacity:1}}"
