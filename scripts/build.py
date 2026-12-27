@@ -1,4 +1,7 @@
 """Builds the hand-written cards. Edit the words here, then run: python scripts/build.py"""
+import base64
+from pathlib import Path
+
 from glass import ACCENT, INK, MONO, MUTE, SOFT, pane, save, svg, text
 
 mono = f'font-family="{MONO}"'
@@ -6,7 +9,9 @@ mid = 'text-anchor="middle"'
 
 def hero():
     body = pane(6, 6, 888, 268, 36) + pane(40, 56, 168, 168, 84)
-    body += text(124, 162, "DB", 64, weight=800, extra=mid)
+    photo = base64.b64encode(Path("photo/avatar.jpg").read_bytes()).decode()
+    body += ('<clipPath id="face"><circle cx="124" cy="140" r="84"/></clipPath>'
+             f'<image x="40" y="56" width="168" height="168" clip-path="url(#face)" href="data:image/jpeg;base64,{photo}"/>')
     body += f'<circle class="ring" cx="124" cy="140" r="96" fill="none" stroke="{ACCENT}" stroke-width="2" stroke-dasharray="60 543" stroke-linecap="round"/>'
     body += pane(246, 44, 190, 32, 16) + f'<circle class="dot" cx="266" cy="60" r="5" fill="#3fb950"/>'
     body += text(280, 65, "Available for work", 14, SOFT, 600)
@@ -64,10 +69,10 @@ def projects():
 
 def thanks():
     body = pane(6, 6, 888, 148, 74)
-    body += text(450, 54, "SPECIAL THANKS", 14, ACCENT, 700, f'{mid} letter-spacing="5"')
-    body += text(450, 98, "Thank you, FIQTOR", 34, weight=800, extra=mid)
-    body += text(450, 129, "Your GitHub profile inspired this one.", 16, SOFT, extra=mid)
-    save("thanks", svg(900, 160, body, "Special thanks to FIQTOR, whose GitHub profile inspired this one"))
+    body += text(450, 54, "THANK YOU", 14, ACCENT, 700, f'{mid} letter-spacing="5"')
+    body += text(450, 98, "Thanks for visiting", 34, weight=800, extra=mid)
+    body += text(450, 129, "Dhanush Bohara  •  github.com/Mr-Bohara", 16, SOFT, extra=mid)
+    save("thanks", svg(900, 160, body, "Thanks for visiting. Dhanush Bohara, github.com/Mr-Bohara"))
 
 if __name__ == "__main__":
     for card in (hero, buttons, about, skills, projects, thanks):
