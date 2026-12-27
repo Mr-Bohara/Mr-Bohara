@@ -11,6 +11,7 @@
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/about-light.svg"><img src="assets/about.svg" width="100%" alt="About me"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/skills-light.svg"><img src="assets/skills.svg" width="100%" alt="Skills"></picture>
 <a href="https://github.com/Mr-Bohara?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg"><img src="assets/projects.svg" width="100%" alt="Featured projects"></picture></a>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/graph-light.svg"><img src="assets/graph.svg" width="100%" alt="Contribution graph"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/stats-light.svg"><img src="assets/stats.svg" width="100%" alt="GitHub statistics"></picture>
 
 </div>

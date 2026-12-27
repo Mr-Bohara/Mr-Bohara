@@ -33,6 +33,8 @@ def light(svg):
     """Recolour a dark-theme SVG for GitHub's light theme."""
     for old, new in [('fill="#fff"', 'fill="#1f2328"'), ('fill="#e0e7ff"', 'fill="#424a53"'),
                      ('fill="#c7d2fe"', 'fill="#59636e"'),
+                     ('fill="#39d353"', 'fill="#216e39"'), ('fill="#26a641"', 'fill="#30a14e"'),
+                     ('fill="#006d32"', 'fill="#40c463"'), ('fill="#0e4429"', 'fill="#9be9a8"'),
                      ('stop-color="#fff" stop-opacity=".70"', 'stop-color="#8b949e" stop-opacity=".65"'),
                      ('stop-color="#fff" stop-opacity=".35"', 'stop-color="#8b949e" stop-opacity=".50"')]:
         svg = svg.replace(old, new)

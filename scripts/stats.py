@@ -36,6 +36,29 @@ def summarise(user):
             ("Best day", day), ("Public repos", user["repositories"]["totalCount"]),
             ("Followers", user["followers"]["totalCount"])]
 
+def render_graph(user):
+    """Contribution calendar as a glass card."""
+    cal = user["contributionsCollection"]["contributionCalendar"]
+    weeks = cal["weeks"]
+    peak = max((d["contributionCount"] for w in weeks for d in w["contributionDays"]), default=0) or 1
+    greens = ["#0e4429", "#006d32", "#26a641", "#39d353"]
+    content = text(32, 42, f"{cal['totalContributions']} contributions in the last year", 20, weight=700)
+    last_month, last_x = None, -100
+    for col, week in enumerate(weeks):
+        x = 48 + col * 15.3
+        first = dt.date.fromisoformat(week["contributionDays"][0]["date"])
+        if first.month != last_month and x - last_x > 32 and col < len(weeks) - 2:
+            if last_month is not None or first.day <= 14:
+                content += text(f"{x:.1f}", 76, first.strftime("%b"), 12, "#c7d2fe")
+                last_x = x
+        last_month = first.month
+        for day in week["contributionDays"]:
+            n = day["contributionCount"]
+            row = (dt.date.fromisoformat(day["date"]).weekday() + 1) % 7
+            colour = f'fill="{greens[min(3, (n * 4 - 1) // peak)]}"' if n else 'fill="#8b949e" fill-opacity=".18"'
+            content += f'<rect x="{x:.1f}" y="{86 + row * 15.3:.1f}" width="12" height="12" rx="3" {colour}/>'
+    return canvas(900, 212, [(8, 8, 884, 196, 24)], content, f"{cal['totalContributions']} contributions in the last year")
+
 def render(items):
     panels, content = [], text(32, 44, "My last 12 months on GitHub", 20, weight=700)
     for i, (name, value) in enumerate(items):
@@ -46,6 +69,6 @@ def render(items):
 
 if __name__ == "__main__":
     user = fetch(os.environ["GH_LOGIN"], os.environ["GH_TOKEN"])
-    svg = render(summarise(user))
-    for name, data in (("stats", svg), ("stats-light", light(svg))):
-        open(f"assets/{name}.svg", "w", encoding="utf-8").write(data)
+    for name, svg in (("stats", render(summarise(user))), ("graph", render_graph(user))):
+        for suffix, data in (("", svg), ("-light", light(svg))):
+            open(f"assets/{name}{suffix}.svg", "w", encoding="utf-8").write(data)
