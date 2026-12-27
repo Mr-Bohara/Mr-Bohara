@@ -14,6 +14,6 @@
 <a href="https://github.com/Mr-Bohara?tab=repositories"><picture><source media="(prefers-color-scheme: light)" srcset="assets/projects-light.svg"><img src="assets/projects.svg" width="100%" alt="Featured projects"></picture></a>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/languages-light.svg"><img src="assets/languages.svg" width="100%" alt="Languages"></picture>
 <picture><source media="(prefers-color-scheme: light)" srcset="assets/graph-light.svg"><img src="assets/graph.svg" width="100%" alt="Contribution graph"></picture>
-<a href="https://github.com/FIQTOR"><picture><source media="(prefers-color-scheme: light)" srcset="assets/thanks-light.svg"><img src="assets/thanks.svg" width="100%" alt="Special thanks to FIQTOR"></picture></a>
+<a href="https://github.com/FIQTOR"><picture><source media="(prefers-color-scheme: light)" srcset="assets/thanks-light.svg"><img src="assets/thanks.svg" width="100%" alt="Special thanks to Bohara"></picture></a>
 
 </div>
