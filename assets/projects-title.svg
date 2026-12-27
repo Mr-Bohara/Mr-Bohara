@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="48" viewBox="0 0 900 48" role="img" aria-label="Featured projects" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs>
+<linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d96a0" stop-opacity=".17"/><stop offset=".5" stop-color="#8d96a0" stop-opacity=".03"/><stop offset="1" stop-color="#8d96a0" stop-opacity=".11"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edf3" stop-opacity=".65"/><stop offset=".45" stop-color="#8d96a0" stop-opacity=".18"/><stop offset="1" stop-color="#e6edf3" stop-opacity=".38"/></linearGradient>
+<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<text x="450" y="34" font-size="15" fill="#58d5ff" font-weight="700" text-anchor="middle" letter-spacing="5">FEATURED PROJECTS</text>
+</svg>

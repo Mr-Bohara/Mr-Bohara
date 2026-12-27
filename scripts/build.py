@@ -57,15 +57,24 @@ def skills():
            "@keyframes right{from{transform:translateX(-900px)}to{transform:translateX(0)}}")
     save("skills", svg(900, 134, body, "Skills: C, C++, Java, Python, HTML, CSS, JavaScript, Tailwind CSS", css))
 
+# Best first. Each row is its own file so that it can link to its repository.
+PROJECTS = [
+    ("BeatSync Plus", "Synced music and video rooms for friends", "Built on the open-source BeatSync (MIT)"),
+    ("WriteNatural", "Offline-first writing improvement app, in progress", "Python, FastAPI, automated tests"),
+    ("LAN File Share", "Share files between devices on the same Wi-Fi", "React, Node.js, Express, Socket.IO"),
+    ("FoodFest 2026", "Multi-page website for a food festival", "HTML, CSS, JavaScript"),
+]
+
 def projects():
-    items = [("WriteNatural", "App, frontend, tests and documentation"), ("KaleProBot", "AI-based chatbot that automates responses"),
-             ("Portfolio", "Built with HTML, Tailwind CSS and JavaScript")]
-    body = ""
-    for i, (name, about_it) in enumerate(items):
-        y = 6 + i * 92
-        body += pane(6, y, 888, 80, 24) + text(36, y + 50, f"0{i + 1}", 22, ACCENT, 800, mono)
-        body += text(100, y + 48, name, 24, weight=800) + text(330, y + 47, about_it, 16, SOFT) + text(850, y + 49, "→", 24, MUTE)
-    save("projects", svg(900, 282, body, "Projects: WriteNatural, KaleProBot, Portfolio"))
+    for i, (name, about_it, stack) in enumerate(PROJECTS, 1):
+        body = pane(6, 6, 888, 92, 26) + text(36, 62, f"0{i}", 24, ACCENT, 800, mono)
+        body += text(100, 60, name, 24, weight=800) + text(338, 48, about_it, 16, SOFT) + text(338, 76, stack, 13, MUTE)
+        body += text(848, 62, "↗", 22, ACCENT, 700)
+        save(f"project-{i}", svg(900, 104, body, f"{i}. {name}: {about_it}. {stack}"))
+
+def projects_title():
+    body = text(450, 34, "FEATURED PROJECTS", 15, ACCENT, 700, f'{mid} letter-spacing="5"')
+    save("projects-title", svg(900, 48, body, "Featured projects"))
 
 def thanks():
     body = pane(6, 6, 888, 148, 74)
@@ -75,5 +84,5 @@ def thanks():
     save("thanks", svg(900, 160, body, "Thanks for visiting. Dhanush Bohara, github.com/Mr-Bohara"))
 
 if __name__ == "__main__":
-    for card in (hero, buttons, about, skills, projects, thanks):
+    for card in (hero, buttons, about, skills, projects_title, projects, thanks):
         card()

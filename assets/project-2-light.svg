@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="104" viewBox="0 0 900 104" role="img" aria-label="2. WriteNatural: Offline-first writing improvement app, in progress. Python, FastAPI, automated tests" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<defs>
+<linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#66707b" stop-opacity=".17"/><stop offset=".5" stop-color="#66707b" stop-opacity=".03"/><stop offset="1" stop-color="#66707b" stop-opacity=".11"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e7781" stop-opacity=".65"/><stop offset=".45" stop-color="#66707b" stop-opacity=".18"/><stop offset="1" stop-color="#6e7781" stop-opacity=".38"/></linearGradient>
+<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<rect x="6" y="6" width="888" height="92" rx="26" fill="url(#tint)" stroke="url(#rim)" stroke-width="1.2"/><path d="M32 8.5H868" stroke="url(#lip)" stroke-width="1.5" fill="none"/><text x="36" y="62" font-size="24" fill="#0969da" font-weight="800" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">02</text><text x="100" y="60" font-size="24" fill="#1f2328" font-weight="800" >WriteNatural</text><text x="338" y="48" font-size="16" fill="#424a53" font-weight="400" >Offline-first writing improvement app, in progress</text><text x="338" y="76" font-size="13" fill="#66707b" font-weight="400" >Python, FastAPI, automated tests</text><text x="848" y="62" font-size="22" fill="#0969da" font-weight="700" >↗</text>
+</svg>
