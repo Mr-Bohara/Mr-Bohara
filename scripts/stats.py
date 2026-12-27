@@ -1,7 +1,7 @@
 """Builds assets/stats.svg from your real GitHub data. Run by GitHub Actions."""
 import datetime as dt, json, os, urllib.request
 from collections import defaultdict
-from glass import canvas, light, text
+from glass import ACCENT, INK, MUTE, SOFT, pane, save, svg, text
 
 QUERY = """query($login:String!){user(login:$login){
  followers{totalCount}
@@ -66,54 +66,67 @@ def languages(user):
         for edge in repo["languages"]["edges"]:
             sizes[edge["node"]["name"]] += edge["size"]
     total = sum(sizes.values()) or 1
-    return [(n, v / total) for n, v in sorted(sizes.items(), key=lambda kv: -kv[1])[:5]]
+    return [(n, v / total) for n, v in sorted(sizes.items(), key=lambda kv: -kv[1])[:4]]
 
-def render_wrapped(user):
-    """Story-style card: five slides, four seconds each."""
+def calendar(user):
+    return user["contributionsCollection"]["contributionCalendar"]
+
+def render_year(user):
+    """Year in review: headline numbers over a month-by-month bar chart."""
     s = dict(summarise(user))
+    months = defaultdict(int)
+    for week in calendar(user)["weeks"]:
+        for day in week["contributionDays"]:
+            months[day["date"][:7]] += day["contributionCount"]
+    recent = sorted(months.items())[-12:]
+    peak = max((n for _, n in recent), default=0) or 1
+    body = pane(6, 6, 888, 348, 32) + text(36, 48, "MY YEAR IN CODE", 14, ACCENT, 700, 'letter-spacing="4"')
+    heads = [("Contributions", s["Contributions"]), ("Longest streak", s["Longest streak"]),
+             ("Best day", s["Best day"]), ("Public repos", s["Public repos"])]
+    for i, (name, value) in enumerate(heads):
+        x = 36 + i * 214
+        body += text(x, 108, value, 46, weight=800) + text(x, 134, name, 14, MUTE)
+    for i, (month, n) in enumerate(recent):
+        x, h = 40 + i * 69, max(6, 140 * n / peak)
+        best = n == peak and n > 0
+        body += (f'<rect class="bar" style="animation-delay:{i * .08:.2f}s" x="{x}" y="{310 - h:.1f}" width="50" height="{h:.1f}" rx="6" '
+                 f'fill="{ACCENT if best else MUTE}" fill-opacity="{1 if best else .35}"/>')
+        label = dt.date.fromisoformat(month + "-01").strftime("%b")
+        body += text(x + 25, 334, label, 12, INK if best else MUTE, 700 if best else 400, 'text-anchor="middle"')
+    css = (".bar{transform-box:fill-box;transform-origin:bottom;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}"
+           "@keyframes grow{from{transform:scaleY(0)}}")
+    return svg(900, 360, body, f"Contributions: {s['Contributions']}, longest streak: {s['Longest streak']}, best month: {s['Best month']}", css)
+
+def render_languages(user):
     top = languages(user)
-    total = s["Contributions"]
-    slides = [
-        ("Namaste, I'm", "Dhanush Bohara", "IT student and aspiring software engineer from Nepal"),
-        ("In the last year", f"{total}", "contributions on GitHub"),
-        ("Best month", s["Best month"], f"Best day: {s['Best day']}"),
-        ("Longest streak", s["Longest streak"], "in a row"),
-        ("Top language", top[0][0] if top else "-", "No stress. No drama. Just vibes and goals."),
-    ]
-    style = [".sl{opacity:0;animation:show 20s infinite both}",
-             "@keyframes show{0%{opacity:0;transform:translateY(14px)}2%,18%{opacity:1;transform:none}20%,100%{opacity:0;transform:translateY(-10px)}}",
-             ".pg{transform-box:fill-box;transform-origin:left;animation-duration:20s;animation-timing-function:linear;animation-iteration-count:infinite}"]
-    body = text(48, 74, "GitHub Wrapped  /  @Mr-Bohara", 18, "#39d353", 700)
-    for i, (small, big, note) in enumerate(slides):
-        x = 48 + i * 162.4
-        style.append(f".p{i}{{animation-name:f{i}}}@keyframes f{i}{{0%,{i * 20}%{{transform:scaleX(0)}}{(i + 1) * 20}%,100%{{transform:scaleX(1)}}}}")
-        body += f'<rect x="{x:.1f}" y="34" width="154" height="5" rx="2.5" fill="#8b949e" fill-opacity=".3"/>'
-        body += f'<rect class="pg p{i}" x="{x:.1f}" y="34" width="154" height="5" rx="2.5" fill="#fff"/>'
-        body += (f'<g class="sl s{i}" style="animation-delay:{i * 4}s">' + text(48, 152, small, 38, "#c7d2fe", 800)
-                 + text(48, 240, big, 76, weight=800) + text(48, 298, note, 20, "#e0e7ff") + "</g>")
-    style.append("@media (prefers-reduced-motion:reduce){.sl,.pg{animation:none}.s0{opacity:1}}")
-    label = " ".join(f"{a}: {b}." for a, b, _ in slides)
-    return canvas(900, 340, [(8, 8, 884, 324, 32)], f"<style>{''.join(style)}</style>{body}", label)
+    body = pane(6, 6, 888, 128, 28) + text(36, 46, "Languages in my public repos", 18, weight=700)
+    x = 36.0
+    for i, (name, share) in enumerate(top):
+        width = 828 * share / (sum(v for _, v in top) or 1)
+        fade = [1, .7, .45, .25][i]
+        body += f'<rect x="{x:.1f}" y="64" width="{max(0, width - 4):.1f}" height="14" rx="7" fill="{ACCENT}" fill-opacity="{fade}"/>'
+        x += width
+        lx = 36 + i * 214
+        body += f'<circle cx="{lx + 5}" cy="106" r="5" fill="{ACCENT}" fill-opacity="{fade}"/>'
+        body += text(lx + 18, 111, f"{name} {share:.0%}", 14, SOFT)
+    return svg(900, 140, body, ", ".join(f"{n} {v:.0%}" for n, v in top))
 
-def render_bento(user):
-    s = dict(summarise(user))
-    panels = [(8, 8, 576, 196, 28), (600, 8, 292, 196, 28), (8, 220, 284, 196, 28), (308, 220, 584, 196, 28)]
-    c = text(36, 50, "Contributions", 20, weight=700) + text(32, 160, s["Contributions"], 112, "#39d353", 800)
-    c += text(628, 50, "Longest streak", 20, weight=700) + text(624, 160, s["Longest streak"].split()[0], 112, weight=800)
-    c += text(628, 186, "days", 16, "#c7d2fe")
-    c += text(36, 262, "Public repos", 20, weight=700) + text(32, 372, s["Public repos"], 96, weight=800)
-    c += text(336, 262, "Top languages", 20, weight=700)
-    for i, (name, share) in enumerate(languages(user)):
-        y = 292 + i * 24
-        c += text(336, y + 5, name, 14, "#e0e7ff")
-        c += f'<rect x="470" y="{y - 4}" width="340" height="9" rx="4.5" fill="#8b949e" fill-opacity=".22"/>'
-        c += f'<rect x="470" y="{y - 4}" width="{max(9, 340 * share):.0f}" height="9" rx="4.5" fill="#39d353"/>'
-        c += text(824, y + 5, f"{share:.0%}", 13, "#c7d2fe")
-    label = f"Contributions: {s['Contributions']}, longest streak: {s['Longest streak']}, public repos: {s['Public repos']}"
-    return canvas(900, 424, panels, c, label)
+def render_graph(user):
+    """Contribution calendar with round cells."""
+    cal = calendar(user)
+    weeks = cal["weeks"]
+    peak = max((d["contributionCount"] for w in weeks for d in w["contributionDays"]), default=0) or 1
+    body = pane(6, 6, 888, 188, 28) + text(36, 46, "Every day, one dot", 18, weight=700)
+    body += text(864, 46, f"{cal['totalContributions']} in the last year", 14, MUTE, extra='text-anchor="end"')
+    for col, week in enumerate(weeks):
+        for day in week["contributionDays"]:
+            n = day["contributionCount"]
+            row = (dt.date.fromisoformat(day["date"]).weekday() + 1) % 7
+            fill = f'fill="{ACCENT}" fill-opacity="{.35 + .65 * min(1, n * 2 / peak):.2f}"' if n else f'fill="{MUTE}" fill-opacity=".2"'
+            body += f'<circle cx="{48 + col * 15.4:.1f}" cy="{72 + row * 16}" r="5.5" {fill}/>'
+    return svg(900, 200, body, f"{cal['totalContributions']} contributions in the last year")
 
 if __name__ == "__main__":
     user = fetch(os.environ["GH_LOGIN"], os.environ["GH_TOKEN"])
-    for name, svg in (("wrapped", render_wrapped(user)), ("bento", render_bento(user)), ("graph", render_graph(user))):
-        for suffix, data in (("", svg), ("-light", light(svg))):
-            open(f"assets/{name}{suffix}.svg", "w", encoding="utf-8").write(data)
+    for name, render in (("year", render_year), ("languages", render_languages), ("graph", render_graph)):
+        save(name, render(user))

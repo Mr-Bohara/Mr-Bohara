@@ -1,41 +1,37 @@
-"""Liquid-glass SVG helpers (transparent background, one file per GitHub theme)."""
+"""Clear-glass SVG helpers: transparent background, one file per GitHub theme."""
+from pathlib import Path
 from xml.sax.saxutils import escape
 
-FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
+INK, SOFT, MUTE, ACCENT = "#f0f6fc", "#c9d1d9", "#8d96a0", "#58d5ff"
 
-def text(x, y, s, size, fill="#fff", weight=400, extra=""):
+def text(x, y, s, size, fill=INK, weight=400, extra=""):
     return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}" {extra}>{escape(str(s))}</text>'
 
-def canvas(w, h, panels, content, label):
-    """Transparent canvas with clear glass panes. panels: (x, y, width, height, radius)."""
-    clips = "".join(f'<rect x="{x}" y="{y}" width="{a}" height="{b}" rx="{r}"/>' for x, y, a, b, r in panels)
-    glass = "".join(
-        f'<rect x="{x}" y="{y}" width="{a}" height="{b}" rx="{r}" fill="url(#sheen)" stroke="url(#rim)" stroke-width="1.5"/>'
-        for x, y, a, b, r in panels)
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}" font-family="{FONT}">
+def pane(x, y, w, h, r=24):
+    """One glass pane: faint tint, lit edge, bright lip along the top."""
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="url(#tint)" stroke="url(#rim)" stroke-width="1.2"/>'
+            f'<path d="M{x + r} {y + 2.5}H{x + w - r}" stroke="url(#lip)" stroke-width="1.5" fill="none"/>')
+
+def svg(w, h, body, label, css=""):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="{escape(label)}" font-family="{SANS}">
 <defs>
-<clipPath id="panes">{clips}</clipPath>
-<linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b949e" stop-opacity=".16"/><stop offset=".5" stop-color="#8b949e" stop-opacity=".04"/><stop offset="1" stop-color="#8b949e" stop-opacity=".10"/></linearGradient>
-<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".70"/><stop offset=".5" stop-color="#8b949e" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
-<linearGradient id="shine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="tint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8d96a0" stop-opacity=".17"/><stop offset=".5" stop-color="#8d96a0" stop-opacity=".03"/><stop offset="1" stop-color="#8d96a0" stop-opacity=".11"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6edf3" stop-opacity=".65"/><stop offset=".45" stop-color="#8d96a0" stop-opacity=".18"/><stop offset="1" stop-color="#e6edf3" stop-opacity=".38"/></linearGradient>
+<linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="{w}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".35" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs>
-<style>
-.s{{animation:sweep 7s ease-in-out infinite}}
-@keyframes sweep{{0%{{transform:translateX(-260px)}}60%,100%{{transform:translateX({w + 260}px)}}}}
-@media (prefers-reduced-motion:reduce){{.s{{display:none}}}}
-</style>
-{glass}
-<g clip-path="url(#panes)"><g class="s" transform="translate(-260 0)"><path d="M60 0H200L140 {h}H0Z" fill="url(#shine)"/></g></g>
-{content}
+<style>{css}@media (prefers-reduced-motion:reduce){{*{{animation:none!important}}}}</style>
+{body}
 </svg>'''
 
-def light(svg):
-    """Recolour a dark-theme SVG for GitHub's light theme."""
-    for old, new in [('fill="#fff"', 'fill="#1f2328"'), ('fill="#e0e7ff"', 'fill="#424a53"'),
-                     ('fill="#c7d2fe"', 'fill="#59636e"'),
-                     ('fill="#39d353"', 'fill="#216e39"'), ('fill="#26a641"', 'fill="#30a14e"'),
-                     ('fill="#006d32"', 'fill="#40c463"'), ('fill="#0e4429"', 'fill="#9be9a8"'),
-                     ('stop-color="#fff" stop-opacity=".70"', 'stop-color="#8b949e" stop-opacity=".65"'),
-                     ('stop-color="#fff" stop-opacity=".35"', 'stop-color="#8b949e" stop-opacity=".50"')]:
-        svg = svg.replace(old, new)
-    return svg
+LIGHT = {INK: "#1f2328", SOFT: "#424a53", MUTE: "#66707b", ACCENT: "#0969da",
+         "#e6edf3": "#6e7781"}
+
+def save(name, data):
+    """Write the dark file and its light-theme twin."""
+    out = Path("assets")
+    (out / f"{name}.svg").write_text(data, encoding="utf-8")
+    for old, new in LIGHT.items():
+        data = data.replace(old, new)
+    (out / f"{name}-light.svg").write_text(data, encoding="utf-8")
